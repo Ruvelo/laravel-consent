@@ -1,0 +1,83 @@
+{
+    "name": "ruvelo/laravel-consent",
+    "description": "A simple cookie-consent banner for Laravel that drives Google Consent Mode v2: accept, reject or choose, stored in a first-party cookie.",
+    "keywords": [
+        "laravel",
+        "cookies",
+        "consent",
+        "cookie-banner",
+        "gdpr",
+        "consent-mode",
+        "google-analytics"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "homepage": "https://github.com/Ruvelo/laravel-consent",
+    "authors": [
+        {
+            "name": "François Bultez",
+            "homepage": "https://github.com/francoisbultez",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^12.4.1|^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.13",
+        "laravel/pint": "^1.32",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Ruvelo\\Consent\\": "src/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Ruvelo\\Consent\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Ruvelo\\Consent\\ConsentServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:js": "node --test tests/js/*.test.mjs",
+        "lint": "pint --test",
+        "format": "pint",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test",
+            "@test:js"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "support": {
+        "issues": "https://github.com/Ruvelo/laravel-consent/issues",
+        "source": "https://github.com/Ruvelo/laravel-consent"
+    },
+    "scripts-descriptions": {
+        "test": "Run the PHP test suite",
+        "test:js": "Run the JavaScript tests (Node 20+, no dependencies)",
+        "lint": "Check code style",
+        "format": "Fix code style",
+        "analyse": "Run static analysis",
+        "check": "Lint, analyse and test: what CI runs"
+    }
+}
