@@ -236,7 +236,9 @@ class Consent
 
     /**
      * The Consent Mode state for a set of allowed categories. A type is
-     * granted when any allowed category grants it.
+     * granted when any allowed category grants it. Every Consent Mode v2
+     * type is in the result, denied unless granted, even one no category
+     * maps.
      *
      * @param  list<string>  $allowed
      * @return array<string, 'granted'|'denied'>
@@ -250,6 +252,10 @@ class Consent
                 $granted = ($state[$type] ?? 'denied') === 'granted' || in_array($key, $allowed, true);
                 $state[$type] = $granted ? 'granted' : 'denied';
             }
+        }
+
+        foreach (self::CONSENT_MODE_TYPES as $type) {
+            $state[$type] ??= 'denied';
         }
 
         return $state;
@@ -295,11 +301,23 @@ class Consent
     }
 
     /**
+     * Minified scripts, read once per process.
+     *
+     * @var array<string, string>
+     */
+    private static array $scripts = [];
+
+    /**
      * The contents of one of the package's scripts, for inlining.
      */
     public static function script(string $name): string
     {
-        $source = (string) file_get_contents(dirname(__DIR__).'/resources/js/'.basename($name).'.js');
+        return self::$scripts[$name = basename($name)] ??= self::minify($name);
+    }
+
+    private static function minify(string $name): string
+    {
+        $source = (string) file_get_contents(dirname(__DIR__).'/resources/js/'.$name.'.js');
 
         // Drop the header comment, whole-line comments and indentation: the
         // readable source stays in resources/js, the page gets less.

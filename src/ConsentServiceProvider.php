@@ -32,11 +32,12 @@ class ConsentServiceProvider extends ServiceProvider
             $consent = $this->app->make(Consent::class);
             $config = $consent->clientConfig();
 
-            // The route is registered at boot, so a switch flipped later has none.
+            // The route is registered at boot, so a switch flipped later has
+            // none. No CSRF token here: the output must be the same for every
+            // visitor, so the script sends the XSRF-TOKEN cookie instead.
             if ($consent->records() && Route::has('consent.store')) {
                 $config['record'] = [
                     'url' => route('consent.store'),
-                    'token' => rescue(fn () => csrf_token(), null, false),
                 ];
             }
 

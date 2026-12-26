@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Ruvelo\Consent\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
  * One choice, stored when `consent.log.enabled` is on: proof of what a
- * visitor agreed to, under which policy version, and when.
+ * visitor agreed to, under which policy version, and when. Kept for good
+ * unless `consent.log.prune_after_days` is set and `model:prune` runs.
  *
  * @property int $id
  * @property string $consent_id
@@ -22,6 +25,8 @@ use Illuminate\Support\Carbon;
  */
 class ConsentRecord extends Model
 {
+    use MassPrunable;
+
     public const UPDATED_AT = null;
 
     protected $guarded = [];
@@ -31,6 +36,23 @@ class ConsentRecord extends Model
         $table = config('consent.log.table');
 
         return is_string($table) && $table !== '' ? $table : 'consent_records';
+    }
+
+    /**
+     * Records older than `consent.log.prune_after_days`. Nothing while
+     * that's null (the default).
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        $days = config('consent.log.prune_after_days');
+
+        if (! is_numeric($days) || (int) $days < 1) {
+            return self::query()->whereRaw('1 = 0');
+        }
+
+        return self::query()->where('created_at', '<', Carbon::now()->subDays((int) $days));
     }
 
     /**
