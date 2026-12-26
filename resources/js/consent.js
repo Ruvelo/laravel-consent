@@ -54,12 +54,18 @@
         return !!s && !blocked(k) && s.categories.indexOf(k) !== -1;
     }
 
+    // Every Consent Mode v2 type, denied unless a category grants it.
+    var types = ['ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage', 'functionality_storage', 'personalization_storage', 'security_storage'];
+
     function consentModeFor(allowed) {
         var out = {};
         Object.keys(c.categories).forEach(function (k) {
             c.categories[k].consentMode.forEach(function (type) {
                 out[type] = out[type] === 'granted' || allowed.indexOf(k) !== -1 ? 'granted' : 'denied';
             });
+        });
+        types.forEach(function (type) {
+            if (!out[type]) out[type] = 'denied';
         });
         return out;
     }
@@ -96,9 +102,9 @@
     function record(s) {
         if (!c.record || !w.fetch) return;
         var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+        // The XSRF-TOKEN cookie is this visitor's own, so cached pages work.
         var xsrf = (d.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1];
         if (xsrf) headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrf);
-        if (c.record.token) headers['X-CSRF-TOKEN'] = c.record.token;
         w.fetch(c.record.url, {
             method: 'POST', credentials: 'same-origin', keepalive: true, headers: headers,
             body: JSON.stringify({ version: s.version, categories: s.categories, id: s.id })

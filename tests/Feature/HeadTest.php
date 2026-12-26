@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ruvelo\Consent\Tests\Feature;
 
 use Illuminate\Support\Facades\Blade;
+use Ruvelo\Consent\Consent;
 use Ruvelo\Consent\Exceptions\InvalidConfiguration;
 use Ruvelo\Consent\Tests\TestCase;
 
@@ -72,8 +73,24 @@ class HeadTest extends TestCase
 
         $html = Blade::render('<x-consent::head />');
 
-        $this->assertStringContainsString('{"security_storage":"granted","functionality_storage":"granted","analytics_storage":"denied","wait_for_update":500}', $html);
+        $this->assertStringContainsString('{"security_storage":"granted","functionality_storage":"granted","analytics_storage":"denied","ad_storage":"denied","ad_user_data":"denied","ad_personalization":"denied","personalization_storage":"denied","wait_for_update":500}', $html);
         $this->assertStringContainsString('"statistics":{"required":false,"consentMode":["analytics_storage"]}', $html);
+    }
+
+    public function test_types_no_category_maps_are_denied_not_left_out(): void
+    {
+        config(['consent.categories' => [
+            'necessary' => ['required' => true, 'consent_mode' => ['security_storage']],
+            'analytics' => ['consent_mode' => ['analytics_storage']],
+        ]]);
+
+        $all = consent()->consentModeFor(['necessary', 'analytics']);
+
+        $this->assertEqualsCanonicalizing(Consent::CONSENT_MODE_TYPES, array_keys($all));
+        $this->assertSame('granted', $all['analytics_storage']);
+        $this->assertSame('denied', $all['functionality_storage']);
+        $this->assertSame('denied', $all['personalization_storage']);
+        $this->assertSame('denied', $all['ad_storage']);
     }
 
     public function test_an_unknown_consent_mode_type_is_refused(): void

@@ -205,17 +205,36 @@ test('blocked scripts run once their category is allowed', () => {
 
 test('choices are posted only when recording is on', async () => {
     const calls = [];
-    const { window, Consent } = browser({ overrides: { record: { url: '/consent', token: 't0ken' } } });
+    const { window, Consent } = browser({ cookie: 'XSRF-TOKEN=eyJpdiI6%3D%3D', overrides: { record: { url: '/consent' } } });
     window.fetch = (url, options) => { calls.push([url, options]); return Promise.resolve(); };
 
     Consent.save(['analytics']);
 
     assert.equal(calls.length, 1);
     assert.equal(calls[0][0], '/consent');
-    assert.equal(calls[0][1].headers['X-CSRF-TOKEN'], 't0ken');
+    // The visitor's own XSRF cookie, never a token baked into a (cacheable) page.
+    assert.equal(calls[0][1].headers['X-XSRF-TOKEN'], 'eyJpdiI6==');
+    assert.equal(calls[0][1].headers['X-CSRF-TOKEN'], undefined);
     assert.deepEqual(JSON.parse(calls[0][1].body), { version: '1', categories: ['analytics'], id: '11111111-2222-4333-8444-555555555555' });
 
     const quiet = browser();
     quiet.window.fetch = () => { throw new Error('should not post'); };
     quiet.Consent.save(['analytics']);
+});
+
+test('types no category maps are still denied', () => {
+    const categories = { necessary: config.categories.necessary, analytics: config.categories.analytics };
+    const { Consent, pushed } = browser({ overrides: { categories } });
+
+    Consent.acceptAll();
+
+    assert.deepEqual(pushed().at(-1), ['consent', 'update', {
+        security_storage: 'granted',
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        functionality_storage: 'denied',
+        personalization_storage: 'denied',
+    }]);
 });

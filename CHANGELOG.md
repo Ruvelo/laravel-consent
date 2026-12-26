@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+### Fixed
+
+- Consent Mode left out any type no category grants (remove `preferences` and `functionality_storage` and `personalization_storage` went unset rather than denied). All seven types are now always in the default and in every update, denied unless granted, as 1.0.0 promised.
+- With recording on, the inlined config carried the CSRF token, so a cached page served one visitor's token to everyone and recording failed with a silent 419 (Laravel checks `X-CSRF-TOKEN` before `X-XSRF-TOKEN`). The token is gone from the page; the script sends only the visitor's `XSRF-TOKEN` cookie, which Laravel's `web` middleware sets.
+
+### Changed
+
+- `Consent::script()` reads and minifies each script once per process instead of on every render.
+
+### Added
+
+- `consent.log.prune_after_days` (off by default): `model:prune` deletes consent records older than that.
+- CI runs the suite on MySQL 8.4, MariaDB 11 and PostgreSQL 17 as well as SQLite.
+
 ## [1.0.0] - 2026-12-04
 
 First release.
@@ -26,5 +42,6 @@ First release.
 - `UnknownCategory` and `InvalidConfiguration` exceptions.
 - Laravel Boost guidelines in `resources/boost/guidelines/core.blade.php`.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-consent/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-consent/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Ruvelo/laravel-consent/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-consent/releases/tag/v1.0.0

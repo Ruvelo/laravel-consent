@@ -18,6 +18,8 @@
 
 A simple cookie banner for your Laravel app that drives Google Consent Mode v2: Accept all, Reject all or Choose, stored in a first-party cookie.
 
+Built to [the Ruvelo Five](https://ruvelo.github.io/#five): compact, correct, clear, complete, customisable.
+
 ## Quick start
 
 ```
@@ -130,7 +132,7 @@ When the visitor chooses, and on every later page for a returning visitor, it ca
 | `marketing` | `ad_storage`, `ad_user_data`, `ad_personalization` |
 | `preferences` | `functionality_storage`, `personalization_storage` |
 
-The type names, the order (default before any tag, then update) and `wait_for_update`, `ads_data_redaction` and `url_passthrough` follow Google's documentation: [Consent mode overview](https://developers.google.com/tag-platform/security/concepts/consent-mode) and [Set up consent mode on websites](https://developers.google.com/tag-platform/security/guides/consent). `ad_user_data` and `ad_personalization` are the two types Consent Mode v2 added. A category can grant any of the seven types; anything else is refused with a clear error, so a typo can't silently leave a type denied.
+The type names, the order (default before any tag, then update) and `wait_for_update`, `ads_data_redaction` and `url_passthrough` follow Google's documentation: [Consent mode overview](https://developers.google.com/tag-platform/security/concepts/consent-mode) and [Set up consent mode on websites](https://developers.google.com/tag-platform/security/guides/consent). `ad_user_data` and `ad_personalization` are the two types Consent Mode v2 added. A category can grant any of the seven types; anything else is refused with a clear error, so a typo can't silently leave a type denied. A type no category grants (say you remove `preferences`) is still sent, as `denied`, in both the default and every update.
 
 Your Google tags load as usual: Consent Mode decides what they may store and send. Don't wrap them in `@consent`.
 
@@ -213,7 +215,13 @@ Event::listen(function (ConsentGiven $event) {
 
 For proof of consent, set `CONSENT_LOG=true` as well and run `php artisan migrate`. Each choice becomes a row in `consent_records` (`Ruvelo\Consent\Models\ConsentRecord`) with the id, version, allowed and denied categories, the user's id when signed in, and the time. The IP address is only stored if you set `consent.log.ip_address` to `true`. The id is also in the visitor's cookie, so you can find their records.
 
-The request carries Laravel's CSRF token and is rate limited (`throttle:30,1`).
+The request carries the visitor's own `XSRF-TOKEN` cookie (which Laravel's `web` middleware sets) as the `X-XSRF-TOKEN` header, so no token is baked into the page and full-page caching keeps working. It is rate limited (`throttle:30,1`).
+
+Records are kept for good. To delete old ones, set `consent.log.prune_after_days` and schedule Laravel's pruning for the model:
+
+```php
+Schedule::command('model:prune', ['--model' => [\Ruvelo\Consent\Models\ConsentRecord::class]])->daily();
+```
 
 ### Making it look like your app
 
@@ -342,13 +350,19 @@ php artisan vendor:publish --tag=consent-config
 | `log.enabled` | `false` (`CONSENT_LOG`) | Also store each choice in a table (implies `record`) |
 | `log.table` | `consent_records` | |
 | `log.ip_address` | `false` | Store the visitor's IP address with each record |
+| `log.prune_after_days` | `null` | Delete records this old with `model:prune`; `null` keeps them |
 | `route.path` / `.middleware` | `consent` / `['web', 'throttle:30,1']` | Where choices are posted, when recording |
 
 `record` and `log.enabled` decide at boot whether the route and migration are registered: set them in `.env` or the config file, not at runtime.
 
 ## Upgrading
 
-First release: nothing to upgrade yet. Future upgrade notes go here.
+### To 1.1
+
+Nothing to do in most apps. Two things to know:
+
+- Consent Mode now always sends all seven types: one no category grants is `denied` instead of left out.
+- With recording on, the page no longer carries a CSRF token: the script sends the `XSRF-TOKEN` cookie. If you turned that cookie off, or post choices through middleware without `web`, recording requests will get a 419; keep the cookie on (it is by default).
 
 ## Contributing
 

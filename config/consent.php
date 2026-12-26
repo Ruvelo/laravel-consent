@@ -130,6 +130,9 @@ return [
         'table' => 'consent_records',
         // Store the visitor's IP address with each record.
         'ip_address' => false,
+        // Delete records older than this many days when model:prune runs
+        // (see the README). null keeps them for good.
+        'prune_after_days' => null,
     ],
 
     'route' => [

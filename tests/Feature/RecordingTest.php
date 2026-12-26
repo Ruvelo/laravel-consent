@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Ruvelo\Consent\Tests\Feature;
 
 use Illuminate\Auth\GenericUser;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -17,7 +17,9 @@ use Ruvelo\Consent\Tests\TestCase;
 
 class RecordingTest extends TestCase
 {
-    use RefreshDatabase;
+    // Fresh tables per test: whether the log table exists depends on
+    // each test's config, also on MySQL and PostgreSQL.
+    use DatabaseMigrations;
 
     private const ID = '3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f';
 
@@ -80,7 +82,8 @@ class RecordingTest extends TestCase
     {
         $html = Blade::render('<x-consent::head />');
 
-        $this->assertStringContainsString('"record":{"url":"http://localhost/consent"', $html);
+        $this->assertStringContainsString('"record":{"url":"http://localhost/consent"}', $html);
+        $this->assertStringNotContainsString('"token"', $html, 'The page stays the same for every visitor.');
     }
 
     #[DefineEnvironment('record')]
@@ -152,5 +155,19 @@ class RecordingTest extends TestCase
         config(['consent.log.table' => 'privacy_consents']);
 
         $this->assertSame('privacy_consents', (new ConsentRecord)->getTable());
+    }
+
+    #[DefineEnvironment('log')]
+    public function test_old_records_are_pruned_only_when_configured(): void
+    {
+        ConsentRecord::query()->create(['consent_id' => 'old', 'version' => '1', 'allowed' => [], 'denied' => [], 'created_at' => now()->subDays(400)]);
+        ConsentRecord::query()->create(['consent_id' => 'new', 'version' => '1', 'allowed' => [], 'denied' => [], 'created_at' => now()->subDays(10)]);
+
+        $this->artisan('model:prune', ['--model' => [ConsentRecord::class]])->assertSuccessful();
+        $this->assertSame(2, ConsentRecord::query()->count());
+
+        config(['consent.log.prune_after_days' => 365]);
+        $this->artisan('model:prune', ['--model' => [ConsentRecord::class]])->assertSuccessful();
+        $this->assertSame(['new'], ConsentRecord::query()->pluck('consent_id')->all());
     }
 }

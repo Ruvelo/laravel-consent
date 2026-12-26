@@ -28,6 +28,16 @@ class InlineScriptsTest extends TestCase
         }
     }
 
+    public function test_each_script_is_read_once_per_process(): void
+    {
+        $first = Consent::script('banner');
+        $cache = (new \ReflectionProperty(Consent::class, 'scripts'))->getValue();
+
+        $this->assertIsArray($cache);
+        $this->assertSame($first, $cache['banner']);
+        $this->assertSame($first, Consent::script('../js/banner'));
+    }
+
     protected function record($app): void
     {
         $app['config']->set('consent.record', true);
