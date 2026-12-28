@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
+### Added
+
+- The banner and dialog take your app's look with no views to publish: the shared `--ruvelo-*` CSS variables (`bg`, `ink`, `line`, `muted`, `accent`, `on-accent`, `font`, `radius`) carry your colours, font and radius, and the other shades are worked out from them. Without them nothing changes.
+
 ## [1.1.0] - 2026-12-26
 
 ### Fixed
@@ -42,6 +48,7 @@ First release.
 - `UnknownCategory` and `InvalidConfiguration` exceptions.
 - Laravel Boost guidelines in `resources/boost/guidelines/core.blade.php`.
 
-[Unreleased]: https://github.com/Ruvelo/laravel-consent/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Ruvelo/laravel-consent/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Ruvelo/laravel-consent/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Ruvelo/laravel-consent/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Ruvelo/laravel-consent/releases/tag/v1.0.0

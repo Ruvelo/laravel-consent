@@ -225,17 +225,30 @@ Schedule::command('model:prune', ['--model' => [\Ruvelo\Consent\Models\ConsentRe
 
 ### Making it look like your app
 
-The banner uses the Ruvelo house style with plain CSS scoped to `.consent`, follows the visitor's light or dark setting (and `data-theme="dark"` or a `dark` class on `<html>`), and is themed with CSS variables. Override any of them in your own CSS:
+The banner and the "Choose" dialog sit in your own pages, so they take your colours from a few CSS variables. Set them once in your own CSS:
+
+```css
+:root {
+    --ruvelo-bg: var(--your-background);
+    --ruvelo-ink: var(--your-text);
+    --ruvelo-line: var(--your-borders);
+    --ruvelo-muted: var(--your-secondary-text);
+    --ruvelo-accent: var(--your-brand);
+    --ruvelo-on-accent: #fff;            /* text on the accent */
+    --ruvelo-font: var(--your-font);
+    --ruvelo-radius: 10px;
+}
+```
+
+Point them at your own variables and the banner follows your dark mode, whatever switches it. Every one is optional; the hover, badge and switch shades are worked out from them. These variables are shared by every Ruvelo package, so one block themes them all.
+
+Without them the banner uses the Ruvelo house style, follows the visitor's light or dark setting (and `data-theme="dark"` or a `dark` class on `<html>`). Its CSS is scoped to `.consent`, so it doesn't change your page. To change one thing for the banner alone, override its own variables:
 
 ```css
 .consent { --consent-accent: #0e7c66; --consent-accent-ink: #0a5d4c; --consent-font: inherit; }
 ```
 
-The variables are `--consent-bg`, `-subtle`, `-line`, `-ink`, `-text-2`, `-accent`, `-accent-ink`, `-accent-soft`, `-on-accent`, `-switch-off`, `-radius`, `-radius-lg`, `-font` and `-z` (the stacking order). For full control, publish the views to `resources/views/vendor/consent`:
-
-```
-php artisan vendor:publish --tag=consent-views
-```
+They are `--consent-bg`, `-subtle`, `-line`, `-ink`, `-text-2`, `-accent`, `-accent-ink`, `-accent-soft`, `-on-accent`, `-switch-off`, `-radius`, `-radius-lg`, `-font` and `-z` (the stacking order). Nothing is copied into your app, so updates keep working. To change it beyond that, publish the views (`php artisan vendor:publish --tag=consent-views`) and edit them in `resources/views/vendor/consent`; you then keep them up to date yourself.
 
 Keep "Accept all" and "Reject all" equally easy to see and use: that's what regulators check first.
 

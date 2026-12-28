@@ -1,31 +1,44 @@
 @once
-{{-- Scoped to .consent so nothing leaks into the host app. Override any --consent-* variable to re-theme. --}}
+{{-- Scoped to .consent so nothing leaks into the host app. Override any --consent-* variable to re-theme,
+     or set the --ruvelo-* ones shared by every Ruvelo package. Without them it is the Ruvelo house style. --}}
 <style{!! \Ruvelo\Consent\Consent::nonce($scriptNonce ?? null) !!} data-consent-styles>
 .consent {
-    --consent-bg: #ffffff;
-    --consent-subtle: #f8f8fc;
-    --consent-line: #e4e4ef;
-    --consent-ink: #16162a;
-    --consent-text-2: #4b4b63;
-    --consent-accent: #3d4eff;
-    --consent-accent-ink: #2b38d6;
-    --consent-accent-soft: #eef0ff;
-    --consent-on-accent: #ffffff;
-    --consent-switch-off: #c9c9d9;
-    --consent-radius: 8px;
-    --consent-radius-lg: 14px;
-    --consent-font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* Shades worked out from your --ruvelo-* colours. Each is only set when the colour it needs is,
+       otherwise the house shade below is used. */
+    --consent-from-subtle: color-mix(in srgb, var(--consent-ink) 3%, var(--ruvelo-bg));
+    --consent-from-line: color-mix(in srgb, var(--consent-ink) 12%, var(--ruvelo-bg));
+    --consent-from-switch-off: color-mix(in srgb, var(--consent-ink) 22%, var(--ruvelo-bg));
+    --consent-from-text-2: color-mix(in srgb, var(--ruvelo-ink) 72%, var(--consent-bg));
+    --consent-from-accent-ink: color-mix(in srgb, var(--ruvelo-accent) 80%, var(--consent-ink));
+    --consent-from-accent-soft: color-mix(in srgb, var(--ruvelo-accent) 12%, var(--consent-bg));
+    --consent-bg: var(--ruvelo-bg, #ffffff);
+    --consent-subtle: var(--consent-from-subtle, #f8f8fc);
+    --consent-line: var(--ruvelo-line, var(--consent-from-line, #e4e4ef));
+    --consent-ink: var(--ruvelo-ink, #16162a);
+    --consent-text-2: var(--ruvelo-muted, var(--consent-from-text-2, #4b4b63));
+    --consent-accent: var(--ruvelo-accent, #3d4eff);
+    --consent-accent-ink: var(--consent-from-accent-ink, #2b38d6);
+    --consent-accent-soft: var(--consent-from-accent-soft, #eef0ff);
+    --consent-on-accent: var(--ruvelo-on-accent, #ffffff);
+    --consent-switch-off: var(--consent-from-switch-off, #c9c9d9);
+    --consent-radius: var(--ruvelo-radius, 8px);
+    --consent-radius-lg: calc(var(--consent-radius) * 1.75);
+    --consent-font: var(--ruvelo-font, "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
     --consent-z: 2147483000;
 }
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]):not(.light) .consent {
-        --consent-bg: #11111c; --consent-subtle: #171725; --consent-line: #2a2a3f; --consent-ink: #f1f1f8; --consent-text-2: #b6b6cc;
-        --consent-accent: #8f9bff; --consent-accent-ink: #b3bbff; --consent-accent-soft: #1e2150; --consent-on-accent: #0b0b1a; --consent-switch-off: #3a3a52;
+        --consent-bg: var(--ruvelo-bg, #11111c); --consent-subtle: var(--consent-from-subtle, #171725); --consent-line: var(--ruvelo-line, var(--consent-from-line, #2a2a3f));
+        --consent-ink: var(--ruvelo-ink, #f1f1f8); --consent-text-2: var(--ruvelo-muted, var(--consent-from-text-2, #b6b6cc));
+        --consent-accent: var(--ruvelo-accent, #8f9bff); --consent-accent-ink: var(--consent-from-accent-ink, #b3bbff); --consent-accent-soft: var(--consent-from-accent-soft, #1e2150);
+        --consent-on-accent: var(--ruvelo-on-accent, #0b0b1a); --consent-switch-off: var(--consent-from-switch-off, #3a3a52);
     }
 }
 :root[data-theme="dark"] .consent, :root.dark .consent {
-    --consent-bg: #11111c; --consent-subtle: #171725; --consent-line: #2a2a3f; --consent-ink: #f1f1f8; --consent-text-2: #b6b6cc;
-    --consent-accent: #8f9bff; --consent-accent-ink: #b3bbff; --consent-accent-soft: #1e2150; --consent-on-accent: #0b0b1a; --consent-switch-off: #3a3a52;
+    --consent-bg: var(--ruvelo-bg, #11111c); --consent-subtle: var(--consent-from-subtle, #171725); --consent-line: var(--ruvelo-line, var(--consent-from-line, #2a2a3f));
+    --consent-ink: var(--ruvelo-ink, #f1f1f8); --consent-text-2: var(--ruvelo-muted, var(--consent-from-text-2, #b6b6cc));
+    --consent-accent: var(--ruvelo-accent, #8f9bff); --consent-accent-ink: var(--consent-from-accent-ink, #b3bbff); --consent-accent-soft: var(--consent-from-accent-soft, #1e2150);
+    --consent-on-accent: var(--ruvelo-on-accent, #0b0b1a); --consent-switch-off: var(--consent-from-switch-off, #3a3a52);
 }
 .consent-banner, .consent-dialog { box-sizing: border-box; color: var(--consent-ink); background: var(--consent-bg); border: 1px solid var(--consent-line); font: 400 15px/1.6 var(--consent-font); text-align: left; }
 .consent *, .consent *::before, .consent *::after { box-sizing: border-box; }

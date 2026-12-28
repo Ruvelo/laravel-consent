@@ -85,7 +85,7 @@ class BannerTest extends TestCase
     {
         $html = Blade::render('<x-consent::banner />');
 
-        $this->assertStringContainsString('--consent-accent: #3d4eff;', $html);
+        $this->assertStringContainsString('--consent-accent: var(--ruvelo-accent, #3d4eff);', $html);
         $this->assertStringContainsString('@media (prefers-color-scheme: dark)', $html);
         $this->assertStringContainsString(':root[data-theme="dark"] .consent', $html);
     }
