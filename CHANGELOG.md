@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The banner and dialog take your app's look with no views to publish: the shared `--ruvelo-*` CSS variables (`bg`, `ink`, `line`, `muted`, `accent`, `on-accent`, `font`, `radius`) carry your colours, font and radius, and the other shades are worked out from them. Without them nothing changes.
+
 ## [1.1.0] - 2026-12-26
 
 ### Fixed
